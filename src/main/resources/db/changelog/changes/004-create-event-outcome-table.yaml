@@ -1,0 +1,27 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-create-event-outcome-table
+      author: f1-betting-platform
+      comment: >
+        The result of a finished event. event_id is the primary key, so an event can only
+        ever have one outcome - this is what prevents paying out twice.
+      changes:
+        - createTable:
+            tableName: event_outcome
+            columns:
+              - column:
+                  name: event_id
+                  type: VARCHAR(64)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: winning_driver_number
+                  type: INT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: settled_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false

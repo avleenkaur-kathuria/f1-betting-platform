@@ -1,0 +1,62 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-create-app-user-table
+      author: f1-betting-platform
+      comment: >
+        Registered users and their balance in EUR. Named app_user because "user" is a
+        reserved word in PostgreSQL. IDs are assigned (not generated): users already exist.
+      changes:
+        - createTable:
+            tableName: app_user
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: username
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_app_user_username
+              - column:
+                  name: balance
+                  type: NUMERIC(12, 2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        - sql:
+            # Last line of defence: the database itself refuses a negative balance.
+            sql: ALTER TABLE app_user ADD CONSTRAINT ck_app_user_balance_not_negative CHECK (balance >= 0)
+
+  - changeSet:
+      id: 002-seed-users
+      author: f1-betting-platform
+      comment: Users are "already registered" and receive 100 EUR as a registration gift (see brief).
+      changes:
+        - insert:
+            tableName: app_user
+            columns:
+              - column: { name: id, valueNumeric: 1 }
+              - column: { name: username, value: alice }
+              - column: { name: balance, valueNumeric: 100.00 }
+        - insert:
+            tableName: app_user
+            columns:
+              - column: { name: id, valueNumeric: 2 }
+              - column: { name: username, value: bob }
+              - column: { name: balance, valueNumeric: 100.00 }
+        - insert:
+            tableName: app_user
+            columns:
+              - column: { name: id, valueNumeric: 3 }
+              - column: { name: username, value: charlie }
+              - column: { name: balance, valueNumeric: 100.00 }

@@ -51,6 +51,16 @@ public class DriverOddsService {
         return createdAny ? loadOdds(driversByEvent) : odds;
     }
 
+    /** Stored odds of one event, per driver number. Empty if the market was never created. */
+    @Transactional(readOnly = true)
+    public Map<Integer, Integer> findStoredOdds(String eventId) {
+        Map<Integer, Integer> odds = new HashMap<>();
+        for (DriverOdds row : repository.findByEventIdIn(List.of(eventId))) {
+            odds.put(row.getDriverNumber(), row.getOdds());
+        }
+        return odds;
+    }
+
     private Map<String, Map<Integer, Integer>> loadOdds(Map<String, List<Driver>> driversByEvent) {
         Map<String, Map<Integer, Integer>> odds = new HashMap<>();
         for (DriverOdds row : repository.findByEventIdIn(driversByEvent.keySet())) {

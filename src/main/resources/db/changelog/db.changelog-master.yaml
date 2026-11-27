@@ -3,3 +3,9 @@
 databaseChangeLog:
   - include:
       file: db/changelog/changes/001-create-driver-odds-table.yaml
+  - include:
+      file: db/changelog/changes/002-create-app-user-table.yaml
+  - include:
+      file: db/changelog/changes/003-create-bet-table.yaml
+  - include:
+      file: db/changelog/changes/004-create-event-outcome-table.yaml
