@@ -17,5 +17,21 @@ services:
       timeout: 5s
       retries: 5
 
+  # The application itself. Only started with: docker compose --profile app up --build
+  # (so `docker compose up -d` alone still starts just the database for local development).
+  app:
+    profiles: ["app"]
+    build: .
+    container_name: f1-betting-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/f1_betting_db
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:?Please set DB_PASSWORD in .env}
+    ports:
+      - "8080:8080"
+
 volumes:
   postgres_data:

@@ -1,0 +1,7 @@
+# Keep the Docker build context small and free of secrets.
+.git
+.gradle
+.idea
+build
+.env
+*.md
