@@ -22,9 +22,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
-/**
- * Use case 2: place a single bet and take the stake from the user's balance.
- */
 @Service
 public class BetService {
 
@@ -52,13 +49,6 @@ public class BetService {
         this.clock = clock;
     }
 
-    /**
-     * Two phases:
-     * 1. Outside any transaction: validate user, event and driver, and get the odds
-     *    (this may call the external provider - we don't hold a DB transaction while waiting).
-     * 2. In one short transaction: lock the event, check it is not settled, take the money,
-     *    save the bet. Either all of it happens, or none of it.
-     */
     public PlaceBetResponse placeBet(PlaceBetRequest request) {
         Long userId = request.userId();
         String eventId = request.eventId();
@@ -67,6 +57,7 @@ public class BetService {
         if (!userRepository.existsById(userId)) {
             throw new UserNotFoundException(userId);
         }
+        // may call the provider, so done before opening the transaction
         int odds = driverMarketService.getOdds(eventId, request.driverNumber());
 
         return transactionTemplate.execute(status -> {
@@ -95,7 +86,7 @@ public class BetService {
                 .orElseThrow(() -> new UserNotFoundException(userId));
     }
 
-    /** PostgreSQL stores microseconds; truncating keeps the response equal to what is stored. */
+    // Postgres stores microseconds
     private Instant now() {
         return clock.instant().truncatedTo(ChronoUnit.MICROS);
     }

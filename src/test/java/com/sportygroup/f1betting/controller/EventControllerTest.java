@@ -25,9 +25,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Web-layer test: real Spring MVC (routing, JSON, validation, error handler), fake service.
- */
 @WebMvcTest(EventController.class)
 class EventControllerTest {
 

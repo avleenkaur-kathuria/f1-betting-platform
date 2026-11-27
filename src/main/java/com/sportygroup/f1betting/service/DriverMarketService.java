@@ -10,13 +10,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Answers "what are the odds for driver X in event Y?" - and, by doing so, checks that the
- * event exists and that the driver takes part in it.
- *
- * Fast path: the market was already shown (odds are stored) - no external call needed.
- * Slow path: fetch the event's drivers from the provider and create its market first.
- *
- * Not @Transactional on purpose: it may call the external provider (see EventService).
+ * Looks up the odds for a driver in an event, which also validates the event and driver.
+ * Uses stored odds when available, otherwise loads the drivers from the provider.
  */
 @Service
 public class DriverMarketService {
@@ -29,10 +24,6 @@ public class DriverMarketService {
         this.driverOddsService = driverOddsService;
     }
 
-    /**
-     * @throws EventNotFoundException     the event is unknown or has no drivers
-     * @throws DriverNotInEventException  the driver does not take part in the event
-     */
     public int getOdds(String eventId, int driverNumber) {
         Map<Integer, Integer> odds = driverOddsService.findStoredOdds(eventId);
 

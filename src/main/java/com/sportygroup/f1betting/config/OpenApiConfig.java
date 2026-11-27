@@ -5,10 +5,6 @@ import io.swagger.v3.oas.models.info.Info;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * General information shown at the top of Swagger UI (http://localhost:8080/swagger-ui.html).
- * Endpoints, parameters and response shapes are discovered automatically from the controllers.
- */
 @Configuration
 public class OpenApiConfig {
 

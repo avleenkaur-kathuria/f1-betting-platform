@@ -10,17 +10,11 @@ import java.math.BigDecimal;
 
 public interface UserRepository extends JpaRepository<User, Long> {
 
-    /**
-     * Takes money from the balance only if there is enough - check and update happen in ONE
-     * SQL statement, so two simultaneous bets cannot both pass the check and overdraw.
-     *
-     * @return 1 if debited, 0 if the balance was too low
-     */
+    // Check and update in a single statement, so concurrent bets can't overdraw. Returns 0 if not enough money.
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("UPDATE User u SET u.balance = u.balance - :amount WHERE u.id = :userId AND u.balance >= :amount")
     int debit(@Param("userId") Long userId, @Param("amount") BigDecimal amount);
 
-    /** Adds money to the balance (atomic, safe under concurrency). */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("UPDATE User u SET u.balance = u.balance + :amount WHERE u.id = :userId")
     int credit(@Param("userId") Long userId, @Param("amount") BigDecimal amount);

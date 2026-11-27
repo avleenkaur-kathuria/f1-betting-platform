@@ -11,9 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-/**
- * Read-only access to users, their balance and their bets.
- */
 @Service
 @Transactional(readOnly = true)
 public class UserService {

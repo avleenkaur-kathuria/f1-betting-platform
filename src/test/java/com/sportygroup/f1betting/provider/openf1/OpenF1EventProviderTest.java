@@ -22,9 +22,6 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-/**
- * Tests the OpenF1 adapter against a fake HTTP server - no real network calls.
- */
 class OpenF1EventProviderTest {
 
     private static final String BASE_URL = "https://openf1.test/v1";

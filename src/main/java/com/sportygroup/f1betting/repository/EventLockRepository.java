@@ -7,13 +7,9 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Serialises "place bet" and "settle event" for the SAME event.
- *
- * Without it, this could happen: a bet checks "event not settled yet", then the settlement
- * runs and pays out, then the bet is saved - and stays PENDING forever on a settled event.
- *
- * Uses a PostgreSQL transaction-level advisory lock: it is released automatically when the
- * transaction ends. Different events do not block each other.
+ * Per-event lock so a bet can't be placed while the same event is being settled
+ * (otherwise the bet could end up PENDING on a settled event).
+ * Postgres advisory lock, released when the transaction ends.
  */
 @Repository
 public class EventLockRepository {
@@ -24,7 +20,6 @@ public class EventLockRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    /** Blocks until no other transaction holds the lock for this event. Must run inside a transaction. */
     @Transactional(propagation = Propagation.MANDATORY)
     public void lockEvent(String eventId) {
         jdbcTemplate.query("SELECT pg_advisory_xact_lock(hashtext(?))", (ResultSetExtractor<Void>) rs -> null, eventId);

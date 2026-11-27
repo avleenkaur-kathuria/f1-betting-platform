@@ -22,9 +22,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Use case 3 - event outcome - end to end: HTTP -> service -> real database.
- */
 class EventOutcomeIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
@@ -130,7 +127,7 @@ class EventOutcomeIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.detail").value("winningDriverNumber: must not be null"));
     }
 
-    /** The same outcome arrives 5 times at once (e.g. a retrying client): only one may pay out. */
+    // e.g. a client retrying the same request: only one settlement may pay out
     @Test
     void concurrentSettlements_payOutExactlyOnce() throws Exception {
         placeBet(1, 44, "10.00");

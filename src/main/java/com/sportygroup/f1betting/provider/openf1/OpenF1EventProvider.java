@@ -34,21 +34,15 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * {@link F1EventProvider} backed by the public OpenF1 API (https://openf1.org).
- *
- * OpenF1 quirks handled here, so nothing outside this package needs to know about them:
- * - filters are case-sensitive ("Race", "Belgium"), so input is normalised;
- * - "no results" is answered with HTTP 404 instead of an empty list;
- * - there are rate limits (3 requests/second, 30/minute), so drivers for many sessions are fetched
- *   in one call using repeated query parameters ({@code ?session_key=1&session_key=2}), and
- *   responses are cached (historical F1 data does not change). Errors are never cached.
+ * OpenF1 (https://openf1.org) implementation.
+ * Notes: filters are case-sensitive, "no results" comes back as 404, and the API is rate
+ * limited (3 req/s, 30 req/min) - so drivers are fetched in batches and responses are cached.
  */
 @Component
 @ConditionalOnProperty(name = "f1.provider.name", havingValue = "openf1", matchIfMissing = true)
 public class OpenF1EventProvider implements F1EventProvider {
 
-    /** Keeps the request URL short enough for the server. */
-    private static final int MAX_SESSION_KEYS_PER_REQUEST = 50;
+    private static final int MAX_SESSION_KEYS_PER_REQUEST = 50; // keeps the URL short
 
     private static final ParameterizedTypeReference<List<OpenF1Session>> SESSION_LIST = new ParameterizedTypeReference<>() { };
     private static final ParameterizedTypeReference<List<OpenF1Driver>> DRIVER_LIST = new ParameterizedTypeReference<>() { };
@@ -89,7 +83,7 @@ public class OpenF1EventProvider implements F1EventProvider {
         Map<String, List<Driver>> result = new LinkedHashMap<>();
         eventIds.forEach(id -> result.put(id, new ArrayList<>()));
 
-        // OpenF1 session keys are numbers; any other ID cannot belong to OpenF1.
+        // OpenF1 session keys are numeric
         List<Integer> sessionKeys = eventIds.stream()
                 .filter(id -> id.matches("\\d{1,9}"))
                 .map(Integer::valueOf)
@@ -112,19 +106,18 @@ public class OpenF1EventProvider implements F1EventProvider {
                         }
                     });
         }
-        // Read-only copy: the result is cached and shared between requests.
+        // result is cached, so don't return mutable collections
         Map<String, List<Driver>> readOnly = new LinkedHashMap<>();
         result.forEach((eventId, drivers) -> readOnly.put(eventId, List.copyOf(drivers)));
         return Collections.unmodifiableMap(readOnly);
     }
 
-    /** Calls OpenF1 and returns the list body. A 404 means "no results" for OpenF1. */
     private <T> List<T> get(Function<UriBuilder, URI> uriFunction, ParameterizedTypeReference<List<T>> type) {
         try {
             List<T> body = restClient.get().uri(uriFunction).retrieve().body(type);
             return body != null ? body : List.of();
         } catch (HttpClientErrorException.NotFound e) {
-            return List.of();
+            return List.of(); // OpenF1 answers 404 when nothing matches
         } catch (HttpClientErrorException.TooManyRequests e) {
             throw new EventProviderException("OpenF1 rate limit exceeded, please retry shortly", e);
         } catch (RestClientException e) {
@@ -145,7 +138,7 @@ public class OpenF1EventProvider implements F1EventProvider {
                 Boolean.TRUE.equals(s.cancelled()));
     }
 
-    /** OpenF1 can list the same driver twice for a session; keep one entry per driver number. */
+    // OpenF1 sometimes lists the same driver twice for a session
     private static List<Driver> toUniqueSortedDrivers(List<OpenF1Driver> drivers) {
         Map<Integer, Driver> byNumber = new LinkedHashMap<>();
         for (OpenF1Driver d : drivers) {
@@ -181,7 +174,6 @@ public class OpenF1EventProvider implements F1EventProvider {
                 .orElse(null);
     }
 
-    /** "united   states" -> "United States" (OpenF1 country filter is case-sensitive). */
     private static String toTitleCase(String text) {
         return Arrays.stream(text.trim().toLowerCase(Locale.ROOT).split("\\s+"))
                 .map(word -> Character.toUpperCase(word.charAt(0)) + word.substring(1))

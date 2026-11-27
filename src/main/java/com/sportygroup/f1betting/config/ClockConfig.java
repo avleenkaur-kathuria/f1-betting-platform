@@ -5,10 +5,6 @@ import org.springframework.context.annotation.Configuration;
 
 import java.time.Clock;
 
-/**
- * Services ask this Clock for "now" instead of calling Instant.now() directly,
- * so tests can use a fixed time.
- */
 @Configuration
 public class ClockConfig {
 

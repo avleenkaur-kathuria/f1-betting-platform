@@ -10,9 +10,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Hands out the odds for each (event, driver) pair, generating and storing them the first time.
- */
 @Service
 public class DriverOddsService {
 
@@ -24,10 +21,7 @@ public class DriverOddsService {
         this.oddsGenerator = oddsGenerator;
     }
 
-    /**
-     * @param driversByEvent drivers per event ID
-     * @return odds per event ID, then per driver number
-     */
+    // Odds are created once per (event, driver) and then reused, so listed odds = betting odds.
     @Transactional
     public Map<String, Map<Integer, Integer>> getOrCreateOdds(Map<String, List<Driver>> driversByEvent) {
         if (driversByEvent.isEmpty()) {
@@ -47,11 +41,10 @@ public class DriverOddsService {
             }
         }
 
-        // Re-read so we return what is actually stored (another request may have inserted first).
+        // re-read: a concurrent request may have inserted first
         return createdAny ? loadOdds(driversByEvent) : odds;
     }
 
-    /** Stored odds of one event, per driver number. Empty if the market was never created. */
     @Transactional(readOnly = true)
     public Map<Integer, Integer> findStoredOdds(String eventId) {
         Map<Integer, Integer> odds = new HashMap<>();

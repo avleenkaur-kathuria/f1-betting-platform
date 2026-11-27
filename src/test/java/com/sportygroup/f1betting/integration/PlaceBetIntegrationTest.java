@@ -29,9 +29,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Use case 2 - place a bet - end to end: HTTP -> service -> real database.
- */
 class PlaceBetIntegrationTest extends AbstractIntegrationTest {
 
     @Autowired
@@ -148,10 +145,7 @@ class PlaceBetIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.detail", containsString("amount: must be greater than or equal to 0.01")));
     }
 
-    /**
-     * 10 bets of 20 EUR arrive at the same moment for a user with 100 EUR.
-     * Exactly 5 may succeed - the balance must never go below zero.
-     */
+    // 10 x 20 EUR at the same time with 100 EUR balance -> exactly 5 must succeed
     @Test
     void concurrentBets_neverOverdrawTheBalance() throws Exception {
         PlaceBetRequest request = new PlaceBetRequest(3L, EVENT_ID, 1, new BigDecimal("20.00"));

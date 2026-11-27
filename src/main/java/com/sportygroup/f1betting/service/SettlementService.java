@@ -22,9 +22,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-/**
- * Use case 3: record who won an event, settle its bets and pay the winners.
- */
 @Service
 public class SettlementService {
 
@@ -54,17 +51,9 @@ public class SettlementService {
         this.clock = clock;
     }
 
-    /**
-     * 1. Outside a transaction: check the event exists and the winner took part in it
-     *    (may call the external provider).
-     * 2. In ONE transaction - all or nothing:
-     *    lock the event -> refuse if already settled -> save the outcome ->
-     *    mark each pending bet WON or LOST -> credit the winners' balances.
-     *
-     * @throws EventAlreadySettledException if the event already has an outcome (no double payouts)
-     */
     public EventOutcomeResponse settle(String eventId, int winningDriverNumber) {
-        driverMarketService.getOdds(eventId, winningDriverNumber); // validates event + driver
+        // validate event + driver first: may call the provider, so keep it out of the transaction
+        driverMarketService.getOdds(eventId, winningDriverNumber);
 
         return transactionTemplate.execute(status -> {
             eventLockRepository.lockEvent(eventId);
@@ -77,8 +66,7 @@ public class SettlementService {
 
             List<Bet> bets = betRepository.findByEventIdAndStatus(eventId, BetStatus.PENDING);
 
-            // Sum winnings per user first: one balance update per user, in user-ID order
-            // (a consistent order avoids deadlocks between two settlements running at once).
+            // one credit per user, in user id order (consistent lock order avoids deadlocks)
             Map<Long, BigDecimal> payoutPerUser = new TreeMap<>();
             int won = 0;
             for (Bet bet : bets) {

@@ -20,16 +20,12 @@ import java.util.Map;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.Mockito.when;
 
-/**
- * Full application + real PostgreSQL (Testcontainers). Only the external F1 provider is faked,
- * so tests are fast, deterministic and never hit the real OpenF1 API.
- */
+// Full app + real Postgres (Testcontainers); only the F1 provider is mocked.
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 abstract class AbstractIntegrationTest {
 
-    /** Belgium 2023 race in the fake provider; drivers 1, 11 and 44 take part. */
     static final String EVENT_ID = "9141";
 
     @Autowired
@@ -41,7 +37,6 @@ abstract class AbstractIntegrationTest {
     @MockitoBean
     F1EventProvider eventProvider;
 
-    /** Every test starts from the seeded state: 3 users with 100 EUR, no bets, odds or outcomes. */
     @BeforeEach
     void resetDatabase() {
         jdbcTemplate.update("DELETE FROM bet");

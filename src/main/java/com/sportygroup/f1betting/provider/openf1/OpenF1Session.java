@@ -5,10 +5,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.time.OffsetDateTime;
 
-/**
- * Raw JSON shape of one item from OpenF1 {@code GET /v1/sessions}.
- * Only used inside this package - it is converted to our own {@code F1Event}.
- */
 @JsonIgnoreProperties(ignoreUnknown = true)
 record OpenF1Session(
         @JsonProperty("session_key") Integer sessionKey,

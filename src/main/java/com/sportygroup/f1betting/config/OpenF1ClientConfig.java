@@ -8,10 +8,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
-/**
- * Creates the HTTP client used by the OpenF1 provider, with its base URL and timeouts.
- * Timeouts matter: without them, a slow external API could block our request threads forever.
- */
 @Configuration
 @EnableConfigurationProperties(OpenF1Properties.class)
 @ConditionalOnProperty(name = "f1.provider.name", havingValue = "openf1", matchIfMissing = true)

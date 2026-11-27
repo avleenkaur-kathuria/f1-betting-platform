@@ -7,9 +7,6 @@ import jakarta.persistence.Table;
 
 import java.time.Instant;
 
-/**
- * The result of a finished event: who won. One row per event (event_id is the primary key).
- */
 @Entity
 @Table(name = "event_outcome")
 public class EventOutcome {
@@ -25,7 +22,6 @@ public class EventOutcome {
     private Instant settledAt;
 
     protected EventOutcome() {
-        // required by JPA
     }
 
     public EventOutcome(String eventId, int winningDriverNumber, Instant settledAt) {

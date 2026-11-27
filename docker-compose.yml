@@ -17,8 +17,7 @@ services:
       timeout: 5s
       retries: 5
 
-  # The application itself. Only started with: docker compose --profile app up --build
-  # (so `docker compose up -d` alone still starts just the database for local development).
+  # only with --profile app, so plain `docker compose up` starts just the database
   app:
     profiles: ["app"]
     build: .

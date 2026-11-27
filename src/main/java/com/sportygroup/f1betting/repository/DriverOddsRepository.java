@@ -13,13 +13,7 @@ public interface DriverOddsRepository extends JpaRepository<DriverOdds, Long> {
 
     List<DriverOdds> findByEventIdIn(Collection<String> eventIds);
 
-    /**
-     * Inserts odds unless a row for (event, driver) already exists.
-     * "ON CONFLICT DO NOTHING" makes this safe when two requests list the same event at
-     * the same time: the first one wins and both end up reading the same stored odds.
-     *
-     * @return 1 if a row was inserted, 0 if it already existed
-     */
+    // ON CONFLICT: two requests may create the same market concurrently, first one wins
     @Modifying
     @Query(value = """
             INSERT INTO driver_odds (event_id, driver_number, odds)

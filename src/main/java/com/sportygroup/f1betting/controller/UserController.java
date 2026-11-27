@@ -16,9 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/**
- * Users are pre-registered (no sign-up in scope). These endpoints let you check balances and bets.
- */
 @RestController
 @RequestMapping("/api/v1/users")
 @Tag(name = "Users", description = "Pre-registered users, their balance and bets")

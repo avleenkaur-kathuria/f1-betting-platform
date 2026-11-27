@@ -10,9 +10,6 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 
-/**
- * "User {@code userId} bets {@code amount} EUR that driver {@code driverNumber} wins event {@code eventId}."
- */
 public record PlaceBetRequest(
         @Schema(example = "1")
         @NotNull @Positive Long userId,

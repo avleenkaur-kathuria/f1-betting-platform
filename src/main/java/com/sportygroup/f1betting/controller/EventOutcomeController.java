@@ -18,9 +18,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Simulates "the event has finished": receives the winner and settles all bets on the event.
- */
 @RestController
 @RequestMapping("/api/v1/events/{eventId}/outcome")
 @Tag(name = "Event outcome", description = "Record the winner of a finished event and settle its bets")

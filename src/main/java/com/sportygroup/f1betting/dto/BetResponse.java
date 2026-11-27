@@ -6,10 +6,6 @@ import com.sportygroup.f1betting.domain.BetStatus;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-/**
- * @param potentialPayout what the user receives if the bet wins (amount x odds)
- * @param payout          what the user actually received: null while PENDING, 0 if LOST
- */
 public record BetResponse(
         Long betId,
         Long userId,

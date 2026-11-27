@@ -12,12 +12,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Use case 1: list F1 events together with their driver market (driver + odds).
- *
- * Deliberately NOT @Transactional: it calls an external HTTP API, and we must not keep a
- * database transaction (and connection) open while waiting on the network.
- */
+// Not @Transactional on purpose: don't hold a DB connection while waiting on the provider.
 @Service
 public class EventService {
 
@@ -30,12 +25,11 @@ public class EventService {
     }
 
     public PageResponse<EventResponse> listEvents(EventFilter filter, int page, int size) {
-        // Cancelled events never took place: no drivers, nothing to bet on.
         List<F1Event> allEvents = eventProvider.findEvents(filter).stream()
                 .filter(event -> !event.cancelled())
                 .toList();
 
-        // Paginate BEFORE loading drivers, so we only fetch markets for the events we return.
+        // paginate first so drivers are only fetched for this page
         int from = (int) Math.min((long) page * size, allEvents.size());
         int to = Math.min(from + size, allEvents.size());
         List<F1Event> pageEvents = allEvents.subList(from, to);

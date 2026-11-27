@@ -14,11 +14,6 @@ import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.Objects;
 
-/**
- * A single bet: "driver {@code driverNumber} wins event {@code eventId}", for {@code amount} EUR
- * at fixed {@code odds}. The bet owns its own rules (payout calculation, settlement), so the
- * services cannot accidentally put it into an invalid state.
- */
 @Entity
 @Table(name = "bet")
 public class Bet {
@@ -36,7 +31,6 @@ public class Bet {
     @Column(name = "driver_number", nullable = false, updatable = false)
     private int driverNumber;
 
-    /** Stake in EUR. */
     @Column(nullable = false, precision = 12, scale = 2, updatable = false)
     private BigDecimal amount;
 
@@ -47,7 +41,7 @@ public class Bet {
     @Column(nullable = false)
     private BetStatus status;
 
-    /** Money paid to the user: amount x odds if WON, 0 if LOST, null while PENDING. */
+    // null while PENDING
     @Column(precision = 12, scale = 2)
     private BigDecimal payout;
 
@@ -58,7 +52,6 @@ public class Bet {
     private Instant settledAt;
 
     protected Bet() {
-        // required by JPA
     }
 
     private Bet(Long userId, String eventId, int driverNumber, BigDecimal amount, int odds, Instant placedAt) {
@@ -71,7 +64,6 @@ public class Bet {
         this.placedAt = Objects.requireNonNull(placedAt);
     }
 
-    /** Creates a new PENDING bet. */
     public static Bet place(Long userId, String eventId, int driverNumber, BigDecimal amount, int odds, Instant placedAt) {
         if (amount.signum() <= 0) {
             throw new IllegalArgumentException("Bet amount must be positive");
@@ -79,17 +71,11 @@ public class Bet {
         return new Bet(userId, eventId, driverNumber, amount, odds, placedAt);
     }
 
-    /** What the user receives if this bet wins: stake x odds. */
     public BigDecimal potentialPayout() {
         return amount.multiply(BigDecimal.valueOf(odds)).setScale(2, RoundingMode.UNNECESSARY);
     }
 
-    /**
-     * Marks the bet WON or LOST for the given winner.
-     *
-     * @return the amount to credit to the user (0 if lost)
-     * @throws IllegalStateException if the bet was already settled
-     */
+    /** Returns the amount to credit to the user (zero if the bet lost). */
     public BigDecimal settle(int winningDriverNumber, Instant settledAt) {
         if (status != BetStatus.PENDING) {
             throw new IllegalStateException("Bet " + id + " is already settled");

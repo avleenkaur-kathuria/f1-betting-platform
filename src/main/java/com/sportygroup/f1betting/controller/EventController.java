@@ -19,9 +19,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * HTTP entry point for F1 events. Only translates HTTP <-> Java; all logic lives in the service.
- */
 @RestController
 @RequestMapping("/api/v1/events")
 @Tag(name = "Events", description = "F1 events (sessions) and their driver markets")
@@ -33,9 +30,6 @@ public class EventController {
         this.eventService = eventService;
     }
 
-    /**
-     * Example: {@code GET /api/v1/events?sessionType=race&year=2023&country=Belgium&page=0&size=10}
-     */
     @GetMapping
     @Operation(
             summary = "List F1 events with their driver market",

@@ -7,12 +7,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/**
- * The stored odds for "driver X wins event Y". Created once, then reused,
- * so the odds a user sees in the event list are the odds they get when betting.
- * Rows are inserted by {@link com.sportygroup.f1betting.repository.DriverOddsRepository#insertIfAbsent},
- * so this entity is read-only from JPA's point of view.
- */
 @Entity
 @Table(name = "driver_odds")
 public class DriverOdds {
@@ -31,7 +25,6 @@ public class DriverOdds {
     private int odds;
 
     protected DriverOdds() {
-        // required by JPA
     }
 
     public Long getId() {
