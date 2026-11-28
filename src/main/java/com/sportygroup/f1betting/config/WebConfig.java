@@ -7,9 +7,11 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.util.Locale;
 
+/** Configures web request conversions used by the REST API. */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
+    /** Allows session type query parameters in any letter case. */
     @Override
     public void addFormatters(FormatterRegistry registry) {
         registry.addConverter(String.class, SessionType.class,

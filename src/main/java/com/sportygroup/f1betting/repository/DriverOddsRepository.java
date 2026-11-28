@@ -9,11 +9,20 @@ import org.springframework.data.repository.query.Param;
 import java.util.Collection;
 import java.util.List;
 
+/** Database access for persisted event and driver odds. */
 public interface DriverOddsRepository extends JpaRepository<DriverOdds, Long> {
 
+    /** Finds stored odds for the supplied event identifiers. */
     List<DriverOdds> findByEventIdIn(Collection<String> eventIds);
 
-    // ON CONFLICT: two requests may create the same market concurrently, first one wins
+    /**
+     * Inserts odds unless another request already created odds for this event and driver.
+     *
+     * @param eventId event identifier
+     * @param driverNumber participating driver's number
+     * @param odds odds to insert
+     * @return number of rows inserted (zero if odds already existed)
+     */
     @Modifying
     @Query(value = """
             INSERT INTO driver_odds (event_id, driver_number, odds)

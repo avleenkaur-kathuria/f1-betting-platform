@@ -1,7 +1,9 @@
 plugins {
 	id 'java'
+	id 'jacoco'
 	id 'org.springframework.boot' version '4.2.0'
 	id 'io.spring.dependency-management' version '1.1.7'
+	id 'org.sonarqube' version '7.6.0.18749'
 }
 
 group = 'com.sportygroup'
@@ -33,6 +35,8 @@ dependencies {
 	// In-memory cache for external provider responses (OpenF1 allows only 30 requests/minute)
 	implementation 'org.springframework.boot:spring-boot-starter-cache'
 	implementation 'com.github.ben-manes.caffeine:caffeine'
+	// Health, info and metrics endpoints under /actuator
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
 
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	// @WebMvcTest slice for controller tests (moved to its own module in Spring Boot 4)
@@ -46,4 +50,23 @@ dependencies {
 
 tasks.named('test') {
 	useJUnitPlatform()
+}
+
+tasks.named('jacocoTestReport') {
+	dependsOn tasks.named('test')
+	reports {
+		xml.required = true
+		html.required = true
+	}
+}
+
+sonar {
+	properties {
+		property 'sonar.coverage.jacoco.xmlReportPaths',
+				layout.buildDirectory.file('reports/jacoco/test/jacocoTestReport.xml').get().asFile.absolutePath
+	}
+}
+
+tasks.named('sonar') {
+	dependsOn tasks.named('jacocoTestReport')
 }

@@ -10,6 +10,14 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 
+/**
+ * Request to bet a user's EUR stake on a driver winning an event.
+ *
+ * @param userId registered user placing the bet
+ * @param eventId identifier returned by the event listing endpoint
+ * @param driverNumber participating driver's number
+ * @param amount stake in EUR, at least 0.01 and at most two decimal places
+ */
 public record PlaceBetRequest(
         @Schema(example = "1")
         @NotNull @Positive Long userId,

@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+/** Records an event result and pays out all bets for that event atomically. */
 @Service
 public class SettlementService {
 
@@ -51,6 +52,13 @@ public class SettlementService {
         this.clock = clock;
     }
 
+    /**
+     * Validates the winner, records the outcome, and settles all pending bets.
+     *
+     * @param eventId identifier of the event to settle
+     * @param winningDriverNumber number of the winning driver
+     * @return counts and total payout for the settlement
+     */
     public EventOutcomeResponse settle(String eventId, int winningDriverNumber) {
         // validate event + driver first: may call the provider, so keep it out of the transaction
         driverMarketService.getOdds(eventId, winningDriverNumber);

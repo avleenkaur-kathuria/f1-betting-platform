@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+/** REST endpoint for recording an event winner and settling its bets. */
 @RestController
 @RequestMapping("/api/v1/events/{eventId}/outcome")
 @Tag(name = "Event outcome", description = "Record the winner of a finished event and settle its bets")
@@ -29,6 +30,13 @@ public class EventOutcomeController {
         this.settlementService = settlementService;
     }
 
+    /**
+     * Records the winning driver and settles every pending bet on the event.
+     *
+     * @param eventId event identifier
+     * @param request submitted winning driver
+     * @return settlement counts and total payout
+     */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(

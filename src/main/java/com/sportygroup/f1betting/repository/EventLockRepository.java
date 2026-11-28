@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
  * (otherwise the bet could end up PENDING on a settled event).
  * Postgres advisory lock, released when the transaction ends.
  */
+/** Acquires a PostgreSQL transaction-scoped lock for an event. */
 @Repository
 public class EventLockRepository {
 
@@ -20,6 +21,12 @@ public class EventLockRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
+    /**
+     * Locks an event until the active transaction completes.
+     *
+     * @param eventId identifier of the event to lock
+     * @throws org.springframework.transaction.IllegalTransactionStateException if no transaction is active
+     */
     @Transactional(propagation = Propagation.MANDATORY)
     public void lockEvent(String eventId) {
         jdbcTemplate.query("SELECT pg_advisory_xact_lock(hashtext(?))", (ResultSetExtractor<Void>) rs -> null, eventId);

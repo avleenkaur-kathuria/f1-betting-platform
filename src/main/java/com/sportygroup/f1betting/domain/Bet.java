@@ -14,6 +14,7 @@ import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.Objects;
 
+/** A user's stake on a driver winning an event, including its eventual settlement. */
 @Entity
 @Table(name = "bet")
 public class Bet {
@@ -64,6 +65,18 @@ public class Bet {
         this.placedAt = Objects.requireNonNull(placedAt);
     }
 
+    /**
+     * Creates a pending bet using the odds accepted when it was placed.
+     *
+     * @param userId user placing the bet
+     * @param eventId event the bet is on
+     * @param driverNumber selected driver's number
+     * @param amount stake in EUR, with no more than two decimal places
+     * @param odds fixed odds for the selected driver
+     * @param placedAt time the bet was placed
+     * @return a new pending bet
+     * @throws IllegalArgumentException if the stake is not positive
+     */
     public static Bet place(Long userId, String eventId, int driverNumber, BigDecimal amount, int odds, Instant placedAt) {
         if (amount.signum() <= 0) {
             throw new IllegalArgumentException("Bet amount must be positive");
@@ -71,11 +84,23 @@ public class Bet {
         return new Bet(userId, eventId, driverNumber, amount, odds, placedAt);
     }
 
+    /**
+     * Returns the stake multiplied by the odds, regardless of whether the bet has settled.
+     *
+     * @return potential payout in EUR
+     */
     public BigDecimal potentialPayout() {
         return amount.multiply(BigDecimal.valueOf(odds)).setScale(2, RoundingMode.UNNECESSARY);
     }
 
-    /** Returns the amount to credit to the user (zero if the bet lost). */
+    /**
+     * Marks this pending bet as won or lost and records its payout.
+     *
+     * @param winningDriverNumber number of the event winner
+     * @param settledAt settlement time
+     * @return the amount to credit to the user (zero if the bet lost)
+     * @throws IllegalStateException if this bet has already been settled
+     */
     public BigDecimal settle(int winningDriverNumber, Instant settledAt) {
         if (status != BetStatus.PENDING) {
             throw new IllegalStateException("Bet " + id + " is already settled");

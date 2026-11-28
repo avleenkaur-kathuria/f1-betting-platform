@@ -8,11 +8,13 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
+/** Configures the HTTP client used by the OpenF1 provider. */
 @Configuration
 @EnableConfigurationProperties(OpenF1Properties.class)
 @ConditionalOnProperty(name = "f1.provider.name", havingValue = "openf1", matchIfMissing = true)
 public class OpenF1ClientConfig {
 
+    /** Builds a client with the configured OpenF1 base URL and timeouts. */
     @Bean
     RestClient openF1RestClient(RestClient.Builder builder, OpenF1Properties properties) {
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();

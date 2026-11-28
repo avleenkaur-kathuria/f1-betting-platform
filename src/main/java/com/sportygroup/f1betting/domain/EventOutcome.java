@@ -7,6 +7,7 @@ import jakarta.persistence.Table;
 
 import java.time.Instant;
 
+/** The recorded winning driver for a settled event. */
 @Entity
 @Table(name = "event_outcome")
 public class EventOutcome {
@@ -24,6 +25,13 @@ public class EventOutcome {
     protected EventOutcome() {
     }
 
+    /**
+     * Creates a recorded event outcome.
+     *
+     * @param eventId settled event identifier
+     * @param winningDriverNumber winning driver's number
+     * @param settledAt time the result was recorded
+     */
     public EventOutcome(String eventId, int winningDriverNumber, Instant settledAt) {
         this.eventId = eventId;
         this.winningDriverNumber = winningDriverNumber;

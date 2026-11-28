@@ -7,6 +7,7 @@ import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
 
+/** A registered platform user and their balance in EUR. */
 @Entity
 @Table(name = "app_user")
 public class User {

@@ -38,6 +38,7 @@ import java.util.stream.Collectors;
  * Notes: filters are case-sensitive, "no results" comes back as 404, and the API is rate
  * limited (3 req/s, 30 req/min) - so drivers are fetched in batches and responses are cached.
  */
+/** Adapts OpenF1 session and driver data to the application's provider-independent model. */
 @Component
 @ConditionalOnProperty(name = "f1.provider.name", havingValue = "openf1", matchIfMissing = true)
 public class OpenF1EventProvider implements F1EventProvider {
@@ -53,6 +54,7 @@ public class OpenF1EventProvider implements F1EventProvider {
         this.restClient = restClient;
     }
 
+    /** Retrieves and converts OpenF1 sessions matching the requested filters. */
     @Override
     @Cacheable(CacheConfig.EVENTS_CACHE)
     public List<F1Event> findEvents(EventFilter filter) {
@@ -77,6 +79,7 @@ public class OpenF1EventProvider implements F1EventProvider {
                 .toList();
     }
 
+    /** Retrieves participating drivers for a batch of OpenF1 session identifiers. */
     @Override
     @Cacheable(CacheConfig.DRIVERS_CACHE)
     public Map<String, List<Driver>> findDriversByEventIds(Collection<String> eventIds) {

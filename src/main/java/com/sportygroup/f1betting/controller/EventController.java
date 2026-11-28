@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+/** REST endpoint for searching and listing F1 events. */
 @RestController
 @RequestMapping("/api/v1/events")
 @Tag(name = "Events", description = "F1 events (sessions) and their driver markets")
@@ -30,6 +31,16 @@ public class EventController {
         this.eventService = eventService;
     }
 
+    /**
+     * Lists a page of events matching the optional filters, with driver markets.
+     *
+     * @param sessionType optional session category
+     * @param year optional season year
+     * @param country optional country name
+     * @param page zero-based page number
+     * @param size number of events per page
+     * @return the matching page of events
+     */
     @GetMapping
     @Operation(
             summary = "List F1 events with their driver market",

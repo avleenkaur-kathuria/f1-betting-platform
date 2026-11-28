@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+/** Persisted odds for one driver winning one event. */
 @Entity
 @Table(name = "driver_odds")
 public class DriverOdds {

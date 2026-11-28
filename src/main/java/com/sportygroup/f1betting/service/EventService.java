@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 // Not @Transactional on purpose: don't hold a DB connection while waiting on the provider.
+/** Retrieves provider events and builds the driver market returned by the API. */
 @Service
 public class EventService {
 
@@ -24,6 +25,14 @@ public class EventService {
         this.driverOddsService = driverOddsService;
     }
 
+    /**
+     * Finds matching events and returns the requested page with drivers and stored odds.
+     *
+     * @param filter optional event filters
+     * @param page zero-based page number
+     * @param size number of events per page
+     * @return the event page, including its total count
+     */
     public PageResponse<EventResponse> listEvents(EventFilter filter, int page, int size) {
         List<F1Event> allEvents = eventProvider.findEvents(filter).stream()
                 .filter(event -> !event.cancelled())

@@ -22,6 +22,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
+/** Implements bet placement and bet lookup use cases. */
 @Service
 public class BetService {
 
@@ -49,6 +50,12 @@ public class BetService {
         this.clock = clock;
     }
 
+    /**
+     * Validates and places a bet, deducting its stake within a transaction.
+     *
+     * @param request validated bet details
+     * @return the saved bet and the user's remaining balance
+     */
     public PlaceBetResponse placeBet(PlaceBetRequest request) {
         Long userId = request.userId();
         String eventId = request.eventId();
@@ -73,6 +80,13 @@ public class BetService {
         });
     }
 
+    /**
+     * Finds a bet by its database identifier.
+     *
+     * @param betId bet identifier
+     * @return the bet response
+     * @throws BetNotFoundException if no bet has that identifier
+     */
     @Transactional(readOnly = true)
     public BetResponse getBet(Long betId) {
         return betRepository.findById(betId)

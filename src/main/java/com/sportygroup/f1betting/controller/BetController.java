@@ -22,9 +22,23 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 
+/** REST endpoints for placing and retrieving bets. */
 @RestController
 @RequestMapping("/api/v1/bets")
-@Tag(name = "Bets", description = "Place single bets on a driver winning an event")
+@Tag(name = "Bets", description = """
+        Place single bets on a driver winning an event.
+
+        **Bet status lifecycle**
+
+        | Status | Meaning | `payout` | `settledAt` |
+        |---|---|---|---|
+        | `PENDING` | Bet accepted and stake deducted from the user's balance; waiting for the event outcome. | `null` | `null` |
+        | `WON` | The selected driver won the event. The user's balance was credited with `amount × odds`. | `potentialPayout` | settlement time |
+        | `LOST` | Another driver won the event. The stake is not returned. | `0.00` | settlement time |
+
+        Every bet starts as `PENDING`. When an outcome is submitted via `POST /api/v1/events/{eventId}/outcome`, \
+        each pending bet on that event moves to `WON` or `LOST`. `WON` and `LOST` are final. After an event \
+        is settled, no new bets can be placed on it.""")
 public class BetController {
 
     private final BetService betService;
@@ -33,6 +47,12 @@ public class BetController {
         this.betService = betService;
     }
 
+    /**
+     * Places a bet and returns the created bet and updated user balance.
+     *
+     * @param request validated bet details
+     * @return the created bet and user's updated balance
+     */
     @PostMapping
     @Operation(
             summary = "Place a single bet",
@@ -56,6 +76,12 @@ public class BetController {
         return ResponseEntity.created(location).body(response);
     }
 
+    /**
+     * Returns a bet by its identifier.
+     *
+     * @param betId bet identifier
+     * @return the requested bet
+     */
     @GetMapping("/{betId}")
     @Operation(summary = "Get a bet, including its status (PENDING, WON, LOST) and payout")
     @ApiResponse(responseCode = "200", description = "The bet")

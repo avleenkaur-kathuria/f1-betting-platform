@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/** REST endpoints for reading users, balances, and their bets. */
 @RestController
 @RequestMapping("/api/v1/users")
 @Tag(name = "Users", description = "Pre-registered users, their balance and bets")
@@ -27,12 +28,23 @@ public class UserController {
         this.userService = userService;
     }
 
+    /**
+     * Returns all registered users and their current balances.
+     *
+     * @return users ordered by identifier
+     */
     @GetMapping
     @Operation(summary = "List all users and their balance")
     public List<UserResponse> listUsers() {
         return userService.listUsers();
     }
 
+    /**
+     * Returns one registered user and their current balance.
+     *
+     * @param userId user identifier
+     * @return the requested user's details
+     */
     @GetMapping("/{userId}")
     @Operation(summary = "Get a user and their current balance (EUR)")
     @ApiResponse(responseCode = "200", description = "The user")
@@ -42,6 +54,12 @@ public class UserController {
         return userService.getUser(userId);
     }
 
+    /**
+     * Returns a user's bets, with the most recently placed bet first.
+     *
+     * @param userId user identifier
+     * @return the user's bets
+     */
     @GetMapping("/{userId}/bets")
     @Operation(summary = "List a user's bets, newest first")
     @ApiResponse(responseCode = "200", description = "The user's bets")

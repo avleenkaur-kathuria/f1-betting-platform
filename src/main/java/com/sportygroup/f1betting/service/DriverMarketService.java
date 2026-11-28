@@ -13,6 +13,7 @@ import java.util.Map;
  * Looks up the odds for a driver in an event, which also validates the event and driver.
  * Uses stored odds when available, otherwise loads the drivers from the provider.
  */
+/** Finds a driver's fixed odds and verifies that the driver belongs to the event. */
 @Service
 public class DriverMarketService {
 
@@ -24,6 +25,15 @@ public class DriverMarketService {
         this.driverOddsService = driverOddsService;
     }
 
+    /**
+     * Gets stored odds, creating the event market from provider data when necessary.
+     *
+     * @param eventId event identifier
+     * @param driverNumber participating driver's number
+     * @return the driver's odds
+     * @throws EventNotFoundException if the event has no drivers
+     * @throws DriverNotInEventException if the driver is not part of the event
+     */
     public int getOdds(String eventId, int driverNumber) {
         Map<Integer, Integer> odds = driverOddsService.findStoredOdds(eventId);
 

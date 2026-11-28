@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Configuration;
 
 import java.time.Clock;
 
+/** Provides the UTC clock used when recording bet and outcome timestamps. */
 @Configuration
 public class ClockConfig {
 
