@@ -10,6 +10,7 @@ Event data comes from the public [OpenF1 API](https://openf1.org), behind a prov
 
 **Tech stack:** Java 21 · Spring Boot 4.2 · PostgreSQL 17 · Liquibase · Gradle · Docker · Testcontainers · springdoc (Swagger UI)
 
+> **Note:** Authentication and authorization are intentionally out of scope, as they were not specified in the assignment requirements. However, implementing appropriate security measures is strongly recommended before production deployment.
 ---
 ## Prerequisites
 Before running the project, make sure you have the following installed:
